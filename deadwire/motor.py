@@ -207,7 +207,7 @@ def ver_programa(nombre: str, k: dict[str, Any], arrastra: Callable[[str], tuple
     p = next((p for p in k["programas"] if p["nombre"].lower() == nombre.lower()), None) or (arrastra and re.fullmatch(r"[\w.+-]+", nombre) and {"nombre": nombre, "carpeta": "", "quien": ""})
     if not p:
         raise ValueError("no_programa", nombre)
-    hechos: list[tuple[Any, ...]] = [("dato", "de", p["quien"])] if p["quien"] else []
+    hechos: list[tuple[Any, ...]] = [("dato", "de", p["quien"].rstrip("."))] if p["quien"] else []
     if arrastra:
         otros, esencial, completo = arrastra(p["nombre"])
         if esencial:
