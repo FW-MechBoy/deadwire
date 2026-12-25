@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import os
 import tempfile
@@ -8,8 +10,9 @@ import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 
-from deadwire import linux, motor, textos, windows
+from deadwire import consola, linux, motor, terminal, textos, windows
 from deadwire.ventana import Ventana
 
 DIA = 86400
@@ -156,6 +159,71 @@ class LaVentana(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as e:
                 urllib.request.urlopen(urllib.request.Request(url, headers=cabecera))
             e.exception.close()
+
+
+class EnLaTerminal(unittest.TestCase):
+    def test_las_teclas_llegan_con_su_nombre(self):
+        self.assertEqual(terminal.leer_teclas("\x1b[A\x1bOB\x1b[5~a\r\x1b"), ["arriba", "abajo", "repag", "a", "enter", "esc"])
+
+    def test_un_nombre_no_le_puede_dar_ordenes_a_la_terminal(self):
+        self.assertEqual(terminal.limpiar("a\x1b[2Jb\n名"), "a[2Jb?")
+
+    def test_solo_manda_lo_que_cambio(self):
+        p, salida = terminal.Pantalla((0, 0, 0), (20, 4)), io.StringIO()
+        with contextlib.redirect_stdout(salida):
+            p.escribir(1, 1, "hola", (255, 255, 255))
+            p.mostrar()
+            primero = salida.tell()
+            p.limpiar()
+            p.escribir(1, 1, "hole", (255, 255, 255))
+            p.mostrar()
+        self.assertLess(salida.tell() - primero, 60)
+        self.assertTrue(salida.getvalue().endswith("me"))
+
+    def consola(self, idioma="es"):
+        fichas = [{"que": n, "nivel": v, "txt": "x", "bytes": b} for n, v, b in (("Uno", "si", 5 * 10**10), ("Dos", "ojo", 0), ("Tres", "no", 3000))]
+        veredicto = {"que": "Uno", "nivel": "no", "titulo": "No", "txt": "x", "bytes": 5, "archivos": 1, "hechos": [{"nivel": "no", "txt": "largo " * 60, "cosas": ["a"]}], "partes": [("a", 3), ("b", 2)], "como": "x", "no_mira": "x"}
+        c = consola.Consola(SimpleNamespace(t=textos.TEXTOS[idioma], tablero=lambda: fichas, borrar=lambda tipo, que: veredicto | {"que": que}), None)
+        c.tarea.hilo.join()
+        return c
+
+    def test_se_dibuja_en_cualquier_tamano_y_en_los_dos_idiomas(self):
+        for idioma in textos.TEXTOS:
+            for medida in ((1, 1), (12, 5), (40, 14), (80, 24), (240, 70)):
+                c, p = self.consola(idioma), terminal.Pantalla(consola.FONDO, medida)
+                c.dibujar(p, 1.0)          # todavía leyendo
+                c.avanzar()
+                c.dibujar(p, 1.0)
+                c.tocar("enter", 5)
+                c.tarea.hilo.join()
+                c.avanzar()
+                c.dibujar(p, 1.0)
+                self.assertEqual({len(f) for f in p.celdas}, {medida[0]})
+
+    def test_moverse_filtrar_buscar_y_salir(self):
+        c = self.consola()
+        c.avanzar()
+        c.tocar("fin", 5)
+        self.assertEqual(c.fila, 2)
+        c.tocar("f", 5)
+        self.assertEqual([f["que"] for f in c.lista()], ["Uno"])
+        c.tocar("esc", 5)
+        for k in "/dos":
+            c.tocar(k, 5)
+        self.assertEqual([f["que"] for f in c.lista()], ["Dos"])
+        self.assertFalse(c.tocar("q", 5))          # buscando, es una letra
+        self.assertEqual(c.lista(), [])
+        c.tocar("esc", 5)
+        self.assertTrue(c.tocar("q", 5))
+
+    def test_si_no_pudo_leer_lo_dice(self):
+        def falla():
+            raise ValueError("no_lei")
+        c = consola.Consola(SimpleNamespace(t=textos.TEXTOS["es"], tablero=falla), None)
+        c.tarea.hilo.join()
+        c.avanzar()
+        self.assertEqual(c.error, textos.TEXTOS["es"]["no_lei"])
+        c.dibujar(terminal.Pantalla(consola.FONDO, (80, 24)), 1.0)
 
 
 if __name__ == "__main__":

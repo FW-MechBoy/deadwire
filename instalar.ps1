@@ -10,14 +10,19 @@ function Get-Texto($es, $en) { if ($Idioma -eq 'es') { $es } else { $en } }
 $destino = Join-Path $env:LOCALAPPDATA 'Programs\Deadwire'
 $perfil = Join-Path $env:LOCALAPPDATA 'Deadwire\ventana'
 $acceso = Join-Path ([Environment]::GetFolderPath('Programs')) 'Deadwire.lnk'
+$comando = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\deadwire.cmd'          # Windows ya busca comandos en esa carpeta
 $registro = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Deadwire'
 $python = @{ url = 'https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip'; sha256 = '9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38' }
 
+# Si ya hay otro comando con este nombre, no se toca.
+function Test-Comando { (Test-Path $comando) -and [bool](Select-String -Path $comando -SimpleMatch 'Programs\Deadwire\' -Quiet) }
+
 try {
     if (-not $Quitar -and -not (Test-Path "$PSScriptRoot\deadwire\motor.py")) { throw (Get-Texto 'Falta el programa al lado del instalador. Extrae el ZIP completo antes de instalar.' 'The program is not next to the installer. Extract the whole ZIP before installing.') }
-    Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object Path -eq "$destino\python\pythonw.exe" | Stop-Process -Force          # una ventana abierta no deja reemplazar los archivos
+    Get-Process python, pythonw -ErrorAction SilentlyContinue | Where-Object Path -like "$destino\python\*" | Stop-Process -Force          # una ventana abierta no deja reemplazar los archivos
     if ($Quitar) {
         Set-Location $env:SystemRoot
+        if (Test-Comando) { Remove-Item $comando -Force }
         foreach ($x in $acceso, $registro, $destino) { if (Test-Path $x) { Remove-Item $x -Recurse -Force } }
         if (Test-Path $perfil) { Remove-Item $perfil -Recurse -Force -ErrorAction SilentlyContinue }
         Write-Host (Get-Texto 'Deadwire quedo desinstalado.' 'Deadwire was removed.')
@@ -42,13 +47,17 @@ try {
         $l.IconLocation = "$destino\deadwire\deadwire.ico"
         $l.Save()
 
+        if ((Test-Path (Split-Path $comando)) -and ((Test-Comando) -or -not (Test-Path $comando))) {
+            Set-Content $comando "@`"%LOCALAPPDATA%\Programs\Deadwire\python\python.exe`" -m deadwire %*" -Encoding ascii
+        }
+
         New-Item $registro -Force | Out-Null
         $datos = @{ DisplayName = 'Deadwire'; DisplayVersion = '1.0.0'; DisplayIcon = "$destino\deadwire\deadwire.ico"; Publisher = 'FW-MechBoy'; InstallLocation = $destino; URLInfoAbout = 'https://github.com/FW-MechBoy/deadwire'
                     UninstallString = "powershell -NoProfile -ExecutionPolicy Bypass -File `"$destino\instalar.ps1`" -Quitar" }
         foreach ($k in $datos.Keys) { Set-ItemProperty $registro $k $datos[$k] }
         foreach ($k in 'NoModify', 'NoRepair') { Set-ItemProperty $registro $k 1 -Type DWord }
 
-        Write-Host (Get-Texto 'Listo. Para abrirlo, busca Deadwire en el menu Inicio.' 'Done. To open it, search for Deadwire in the Start menu.')
+        Write-Host (Get-Texto 'Listo. Para abrirlo, busca Deadwire en el menu Inicio, o escribi deadwire --consola en una terminal.' 'Done. To open it, search for Deadwire in the Start menu, or type deadwire --console in a terminal.')
         if (-not $SinAbrir) { Start-Process $acceso }
     }
 } catch {

@@ -39,6 +39,8 @@ Everything it finds is a wire: **whole**, something breaks; **half**, check it; 
 
 You don't need Python: the installer downloads the official one from python.org (11 MB), checks that it is the right file and uses it only for this. Then search for **Deadwire** in the Start menu. To remove it: Installed apps, or `instalar.cmd -Quitar`.
 
+You also get the `deadwire` command, to use it from a terminal.
+
 ## Install it on Linux
 
 ```
@@ -46,7 +48,7 @@ git clone https://github.com/FW-MechBoy/deadwire.git
 sudo sh deadwire/instalar.sh
 ```
 
-Then type `deadwire`. On a desktop it opens in your browser; on a server it answers in the terminal. It uses the system Python, 3.9 or newer. To remove it: `sudo sh /opt/deadwire/instalar.sh --remove`.
+Then type `deadwire`. On a desktop it opens in your browser; on a server, in the terminal. It uses the system Python, 3.9 or newer. To remove it: `sudo sh /opt/deadwire/instalar.sh --remove`.
 
 ## Try it without installing
 
@@ -59,6 +61,16 @@ python -m deadwire
 There are no libraries to install. On Linux the command is usually `python3`. It uses the system language; choose with `--lang es` or `--lang en`, and the window has a button for it.
 
 ## In the terminal
+
+```
+deadwire --console
+```
+
+The same city, full screen and over SSH. Move with the arrows, trace the wires with ENTER, and search with `/`.
+
+<img src="docs/capturas/consola.en.png" alt="The Deadwire city drawn in a terminal, with the list of programs below">
+
+Or ask directly:
 
 ```
 deadwire --all
@@ -89,6 +101,10 @@ That is why it deletes nothing. Remove a program with its uninstaller; for an im
 
 The structure, the tests and the rules are in [docs/desarrollo.md](docs/desarrollo.md), in Spanish.
 
+## Who made it
+
+[FW-MechBoy](https://github.com/FW-MechBoy). If it helped you or you found a bug, message me on [LinkedIn](https://www.linkedin.com/in/landradeit).
+
 ## License
 
-[MIT](LICENSE)
+Free for any use, including at work: [MIT](LICENSE).

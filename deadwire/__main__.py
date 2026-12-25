@@ -8,7 +8,8 @@ import re
 import sys
 from typing import Any
 
-from . import __version__, motor, textos
+from . import __version__, consola, motor, terminal, textos
+from .consola import tamano
 
 WINDOWS = os.name == "nt"
 if WINDOWS:
@@ -55,14 +56,6 @@ def pintar(texto: str, color: str) -> str:
     return f"\x1b[{COLOR[color]}m{texto}\x1b[0m" if sys.stdout.isatty() and not os.environ.get("NO_COLOR") else texto
 
 
-def tamano(b: float) -> str:
-    for u in ("B", "KB", "MB", "GB"):
-        if b < 1024:
-            return f"{b:.0f} {u}" if u in ("B", "KB") else f"{b:.1f} {u}"
-        b /= 1024
-    return f"{b:.1f} TB"
-
-
 def mostrar_veredicto(v: dict[str, Any], u: dict[str, Any]) -> int:
     print(f"\n{pintar('  ' + v['titulo'].upper() + '  ', NIVEL[v['nivel']])} {v['que']}\n  {v['txt']}")
     if v["bytes"]:
@@ -97,6 +90,8 @@ def buscar_cual(e: Equipo, que: str) -> dict[str, Any]:
 
 
 def preguntar(e: Equipo) -> int:
+    if terminal.sirve():
+        return consola.abrir(e, buscar_cual)
     c, u = e.t["consola"], e.t["ui"]
     print("\n" + pintar("deadwire", "vivo") + pintar(" ●━━━━  ━━━━●", "ambar") + "\n" + pintar(u["solo_lee"], "gris") + "\n" + c["equipo"])
     while True:
@@ -122,9 +117,9 @@ def main() -> int:
     t = textos.TEXTOS[idioma]
     a = t["ayuda"]
     p = argparse.ArgumentParser(prog="deadwire", description=a["que"])
-    p.add_argument("--version", action="version", version=__version__)
+    p.add_argument("--version", action="version", version=f"Deadwire {__version__}. {t['consola']['hecho']}: https://github.com/FW-MechBoy/deadwire")
     p.add_argument("--idioma", "--lang", choices=("es", "en"), help=a["idioma"])
-    p.add_argument("--consola", "--console", action="store_true", help=argparse.SUPPRESS)
+    p.add_argument("--consola", "--console", action="store_true", help=a["consola"])
     p.add_argument("--todos", "--all", action="store_true", help=a["todos"])
     p.add_argument("cosa", nargs="?", default="", help=a["cosa"])
     for opcion, otra, tipo in (("--programa", "--program", "programa"), ("--servicio", "--service", "servicio"), ("--equipo", "--machine", "equipo")):

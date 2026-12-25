@@ -9,6 +9,7 @@ import sys
 import tempfile
 import threading
 import time
+from html import escape
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
@@ -17,7 +18,9 @@ from typing import Any
 RAIZ = Path(__file__).parents[2]
 sys.path.insert(0, str(RAIZ))
 from deadwire import __main__ as programa
+from deadwire import consola as consola_
 from deadwire import motor, textos
+from deadwire.terminal import Pantalla
 from deadwire.ventana import Ventana
 
 NAVEGADOR = next(p for p in (Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"), Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")) if p.exists())
@@ -112,6 +115,32 @@ def terminal(orden: str, hacer: Any, salida: str, fondo: str, alto: int) -> None
         foto(a.as_uri(), salida, 1070, alto, 2)
 
 
+def pantalla(hacer: Any, salida: str) -> None:
+    """La consola a pantalla completa, letra por letra."""
+    p = Pantalla(consola_.FONDO, (120, 36))
+    hacer(p)
+    html = [f'<meta charset="utf-8"><body style="margin:0;background:rgb{p.fondo}"><pre style="margin:0;font:16px/20px Cascadia Mono,Consolas,monospace">']
+    for fila in p.celdas:
+        for letra, frente, fondo, fuerte in fila:
+            medio = letra == "▀"
+            estilo = f"background:linear-gradient(rgb{frente} 50%,rgb{fondo} 50%)" if medio else f"background:rgb{fondo};color:rgb{frente};font-weight:{700 if fuerte else 400}"
+            html.append(f'<span style="display:inline-block;width:10px;height:20px;vertical-align:top;overflow:hidden;{estilo}">{"" if medio else escape(letra)}</span>')
+        html.append("\n")
+    with tempfile.TemporaryDirectory() as d:
+        a = Path(d) / "c.html"
+        a.write_text("".join(html), encoding="utf-8")
+        foto(a.as_uri(), salida, 1200, 720, 2)
+
+
+def ciudad(idioma: str, p: Pantalla) -> None:
+    consola_.platform = SimpleNamespace(node=lambda: "PC-ANA")  # type: ignore[assignment]
+    c = consola_.Consola(programa.Equipo(textos.TEXTOS[idioma]), None)
+    c.tarea.hilo.join()  # type: ignore[union-attr]
+    c.avanzar()
+    for _ in range(40):          # hasta que la cámara llega al edificio
+        c.dibujar(p, 3.0)
+
+
 # La portada es la ciudad de verdad, sin el buscador y con el título más grande.
 PORTADA = "for(const x of document.querySelectorAll('.baj,.tipos,.caja,.len,.filtros,.tab,.fin'))x.style.display='none';document.documentElement.style.overflow='hidden';const l=$('#lema');l.style.cssText='font-size:92px;max-width:640px;margin-top:64px';planear();pintar(0);"
 
@@ -122,6 +151,7 @@ def main() -> None:
         ventana(i, f"portada.{i}.png", 620, PORTADA, 1280, 2)
         ventana(i, f"tablero.{i}.png", 880, "scrollTo(0,0)")
         ventana(i, f"cables.{i}.png", 690, "elegido('programa');$('#que').value='Base Boreal SQL';await fijarse();for(const x of document.querySelectorAll('.frente,.filtros,.tab,.fin'))x.style.display='none';scrollTo(0,0);cables();")
+        pantalla(lambda p, i=i: ciudad(i, p), f"consola.{i}.png")
         terminal(f"deadwire --{'todos' if i == 'es' else 'all'}", lambda i=i: consola(i), f"terminal.{i}.png", "#0c0626", 690)
     ventana("en", "vista-previa.png", 640, PORTADA, 1280, 1)
 

@@ -5,6 +5,8 @@
 | Archivo | Qué hace |
 | --- | --- |
 | `deadwire/__main__.py` | El comando y la salida por terminal |
+| `deadwire/consola.py` | La ciudad y los cables a pantalla completa en la terminal |
+| `deadwire/terminal.py` | Lo que dibuja en la terminal y lee el teclado, en Windows y en Linux |
 | `deadwire/motor.py` | Las reglas. No lee el equipo: trabaja con lo que le pasan, y así se prueba |
 | `deadwire/windows.py`, `windows.ps1` | Lee qué hay instalado y qué está en uso en Windows |
 | `deadwire/linux.py` | Lo mismo en Linux, con `dpkg`, `rpm` o `pacman` |

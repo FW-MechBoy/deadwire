@@ -39,6 +39,8 @@ Cada cosa que encuentra es un cable: **entero**, se rompe algo; **a medias**, re
 
 No hace falta tener Python: el instalador baja el oficial de python.org (11 MB), comprueba que sea el correcto y lo usa solo para esto. Después, buscá **Deadwire** en el menú Inicio. Para sacarlo: Aplicaciones instaladas, o `instalar.cmd -Quitar`.
 
+También queda el comando `deadwire`, para usarlo desde una terminal.
+
 ## Instalarlo en Linux
 
 ```
@@ -46,7 +48,7 @@ git clone https://github.com/FW-MechBoy/deadwire.git
 sudo sh deadwire/instalar.sh
 ```
 
-Después escribí `deadwire`. Con escritorio se abre en tu navegador; en un servidor contesta en la terminal. Usa el Python del sistema, 3.9 o más nuevo. Para sacarlo: `sudo sh /opt/deadwire/instalar.sh --quitar`.
+Después escribí `deadwire`. Con escritorio se abre en tu navegador; en un servidor, en la terminal. Usa el Python del sistema, 3.9 o más nuevo. Para sacarlo: `sudo sh /opt/deadwire/instalar.sh --quitar`.
 
 ## Probalo sin instalar
 
@@ -59,6 +61,16 @@ python -m deadwire
 No hay bibliotecas que instalar. En Linux el comando suele ser `python3`. El idioma es el del sistema; con `--idioma es` o `--idioma en` lo elegís, y en la ventana hay un botón.
 
 ## En la terminal
+
+```
+deadwire --consola
+```
+
+La misma ciudad, a pantalla completa y por SSH. Con las flechas te movés, con ENTER seguís los cables, y con `/` buscás.
+
+<img src="docs/capturas/consola.es.png" alt="La ciudad de Deadwire dibujada en una terminal, con la lista de programas abajo">
+
+O preguntá algo puntual:
 
 ```
 deadwire --todos
@@ -89,6 +101,10 @@ Por eso no borra nada. Un programa sacalo con su desinstalador; una carpeta impo
 
 La estructura, las pruebas y las reglas están en [docs/desarrollo.md](docs/desarrollo.md).
 
+## Quién lo hizo
+
+[FW-MechBoy](https://github.com/FW-MechBoy). Si te sirvió o encontraste un error, escribime por [LinkedIn](https://www.linkedin.com/in/landradeit).
+
 ## Licencia
 
-[MIT](LICENSE)
+Gratis para cualquier uso, también en tu trabajo: [MIT](LICENSE).
