@@ -15,11 +15,11 @@ That 40 GB folder, that program nobody remembers installing, that service with a
 
 It is free, open source, and needs no accounts or keys. It only reads: it deletes nothing, and your data never leaves your machine.
 
-<img src="docs/capturas/tablero.en.png" alt="The Deadwire board: every installed program, the ones that look unused first, and how much space you would get back">
+<img src="docs/capturas/tablero.en.png" alt="Your programs as a city at night: the ones in use are lit and the ones that look unused are dark">
 
 ## What it answers
 
-When you open it, it checks all your programs and builds a board: the ones that look unused first, and the biggest of those on top. You can also ask about one thing:
+When you open it, it checks all your programs and shows them as a city at night. Each building is a program and its height is how much space it takes: lit means in use; dark with a green outline means it looks unused. Click one to see who uses it. The same list is below, with the ones that look unused first. You can also ask about one thing:
 
 | You ask about | It looks at |
 | --- | --- |

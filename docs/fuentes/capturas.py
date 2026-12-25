@@ -29,7 +29,9 @@ def prog(nombre: str, gb: float, quien: str = "") -> dict[str, Any]:
 
 
 LIBRES = [prog(*x) for x in (("Reino Perdido", 48.2), ("Estudio Render 4", 6.1), ("Simulador Austral", 3.4), ("Conversor Prisma", 0.9), ("Mapa Sur", 0.6), ("Grabador Alba", 0.31), ("Lector Cobre", 0.12))]
-USADOS = [prog(*x) for x in (("Editor Boreal", 2.8), ("Correo Faro", 1.1), ("Nimbus Sync", 0.4), ("Terminal Roca", 0.2), ("Brisa Chat", 0.5), ("Pixel Brisa", 1.6))]
+PALABRAS = ["Aurora", "Bruma", "Cauce", "Delta", "Estepa", "Faro", "Galia", "Hiedra", "Isla", "Jade", "Kilo", "Loma", "Marea", "Norte", "Oliva", "Prado"]
+USADOS = [prog(f"{a} {b}", ((i * 7919) % 97 / 97) ** 4 * 14 + 0.02) for i, (a, b) in enumerate((a, b) for b in ("Studio", "Player", "Tools", "Notes", "Cloud", "Viewer") for a in PALABRAS)]
+USADOS += [prog(*x) for x in (("Editor Boreal", 2.8), ("Correo Faro", 1.1), ("Nimbus Sync", 0.4), ("Terminal Roca", 0.2), ("Brisa Chat", 0.5), ("Pixel Brisa", 1.6))]
 FIJOS = [prog("Base Boreal SQL", 5.2, "Boreal"), prog("Copias Norte", 0.7), prog("Vortex Audio Driver", 0.3), prog("Brisa Runtime 8", 0.2)]
 
 
@@ -51,7 +53,9 @@ CONTEXTO = {"programas": LIBRES + USADOS + FIJOS, "servicios": [servicio("Boreal
             "conexiones": [{"puerto": p, "local": "10.0.0.10", "remoto": "0.0.0.0", "escucha": True, "pid": i} for p, i in ((1433, 40), (9392, 41))]
             + [{"puerto": p, "local": "10.0.0.10", "remoto": f"10.0.0.{n}", "escucha": False, "pid": i} for p, i, n in ((1433, 40, 21), (1433, 40, 22), (1433, 40, 35), (9392, 41, 60))],
             "path": [{"nombre": "PATH", "ruta": adentro("Terminal Roca", "bin")}, {"nombre": "PATH", "ruta": adentro("Base Boreal SQL", "bin")}],
-            "usos": [{"ruta": adentro(n), "cuando": AHORA - d * DIA} for n, d in (("Editor Boreal", 3), ("Pixel Brisa", 21), ("Estudio Render 4", 214), ("Reino Perdido", 148), ("Mapa Sur", 305))]}
+            "usos": [{"ruta": adentro(n), "cuando": AHORA - d * DIA} for n, d in (("Editor Boreal", 3), ("Pixel Brisa", 21), ("Estudio Render 4", 214), ("Reino Perdido", 148), ("Mapa Sur", 305))] + [{"ruta": adentro(p["nombre"]), "cuando": AHORA - 9 * DIA} for i, p in enumerate(USADOS[:96]) if i % 6]}
+CONTEXTO["servicios"] += [servicio(p["nombre"], p["nombre"], 100 + i) for i, p in enumerate(USADOS[:96]) if i % 4 == 1]
+CONTEXTO["conexiones"] += [{"puerto": 8000 + i, "local": "10.0.0.10", "remoto": "10.0.0.30", "escucha": False, "pid": 100 + i} for i in range(1, 96, 4)]
 SISTEMA = SimpleNamespace(contexto=lambda: CONTEXTO, programas=lambda: CONTEXTO["programas"], limitado=lambda: False, elegir=None, desinstalador=None)
 programa.sistema = SISTEMA  # type: ignore[assignment]
 motor.os.path.isdir = lambda _: True          # las carpetas inventadas «existen»
@@ -81,14 +85,15 @@ def foto(url: str, salida: str, ancho: int, alto: int, escala: float = 1.5) -> N
                         "--virtual-time-budget=6000", f"--screenshot={RAIZ / 'docs/capturas' / salida}", url], capture_output=True, timeout=60, check=True)
 
 
-def ventana(idioma: str, salida: str, alto: int, guion: str) -> None:
+def ventana(idioma: str, salida: str, alto: int, guion: str, ancho: int = 1280, escala: float = 1.5) -> None:
     """La página de verdad, servida como siempre, con un guion que toca los botones."""
     v = Ventana(programa.Equipo(textos.TEXTOS[idioma]), idioma, SISTEMA)
     pagina = v.pagina
-    v.pagina = lambda: pagina().replace("</body>", f"<script>addEventListener('load',()=>setTimeout(async()=>{{{guion}}},900))</script></body>")  # type: ignore[method-assign]
+    v.pagina = lambda: pagina().replace("<style>", f"<script>Object.defineProperty(document.documentElement,'clientWidth',{{value:{ancho}}})</script><style>").replace("</body>", f"<script>addEventListener('load',()=>setTimeout(async()=>{{{guion}}},900))</script></body>")  # type: ignore[method-assign]
     s = ThreadingHTTPServer(("127.0.0.1", 0), v._pedidos())
     threading.Thread(target=s.serve_forever, daemon=True).start()
-    foto(f"http://127.0.0.1:{s.server_address[1]}/{v.clave}/", salida, 1240, alto)
+    # la página se arma unos píxeles más angosta que la imagen: se le dice el ancho final
+    foto(f"http://127.0.0.1:{s.server_address[1]}/{v.clave}/", salida, ancho, alto, escala)
     s.shutdown()
 
 
@@ -107,15 +112,18 @@ def terminal(orden: str, hacer: Any, salida: str, fondo: str, alto: int) -> None
         foto(a.as_uri(), salida, 1070, alto, 2)
 
 
+# La portada es la ciudad de verdad, sin el buscador y con el título más grande.
+PORTADA = "for(const x of document.querySelectorAll('.baj,.tipos,.caja,.len,.filtros,.tab,.fin'))x.style.display='none';document.documentElement.style.overflow='hidden';const l=$('#lema');l.style.cssText='font-size:92px;max-width:640px;margin-top:64px';planear();pintar(0);"
+
+
 def main() -> None:
     (RAIZ / "docs/capturas").mkdir(exist_ok=True)
-    portada = (RAIZ / "docs/fuentes/portada.html").as_uri()
     for i in ("es", "en"):
-        foto(f"{portada}?{i}", f"portada.{i}.png", 1280, 560, 2)
-        ventana(i, f"tablero.{i}.png", 1010, "scrollTo(0,0)")
-        ventana(i, f"cables.{i}.png", 660, "elegido('programa');$('#que').value='Base Boreal SQL';await fijarse();const m=document.createElement('main');m.append($('#ver'));document.querySelector('main').replaceWith(m);cables();")
-        terminal(f"deadwire --{'todos' if i == 'es' else 'all'}", lambda i=i: consola(i), f"terminal.{i}.png", "#1c0a2c", 690)
-    foto(f"{portada}?en", "vista-previa.png", 1280, 640, 1)
+        ventana(i, f"portada.{i}.png", 620, PORTADA, 1280, 2)
+        ventana(i, f"tablero.{i}.png", 880, "scrollTo(0,0)")
+        ventana(i, f"cables.{i}.png", 690, "elegido('programa');$('#que').value='Base Boreal SQL';await fijarse();for(const x of document.querySelectorAll('.frente,.filtros,.tab,.fin'))x.style.display='none';scrollTo(0,0);cables();")
+        terminal(f"deadwire --{'todos' if i == 'es' else 'all'}", lambda i=i: consola(i), f"terminal.{i}.png", "#0c0626", 690)
+    ventana("en", "vista-previa.png", 640, PORTADA, 1280, 1)
 
 
 if __name__ == "__main__":

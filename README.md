@@ -15,11 +15,11 @@ Esa carpeta de 40 GB, ese programa que nadie recuerda haber instalado, ese servi
 
 Es gratis, de código abierto y no pide cuentas ni claves. Solo lee: no borra nada, y tus datos no salen de tu máquina.
 
-<img src="docs/capturas/tablero.es.png" alt="El tablero de Deadwire: todos los programas instalados, los que parecen no usarse primero, y cuánto lugar recuperás">
+<img src="docs/capturas/tablero.es.png" alt="Tus programas como una ciudad de noche: los que se usan tienen luz y los que parecen no usarse están a oscuras">
 
 ## Qué contesta
 
-Al abrirlo revisa todos tus programas y arma un tablero: los que parecen no usarse primero, y de esos, los que más ocupan. También podés preguntarle por algo puntual:
+Al abrirlo revisa todos tus programas y los muestra como una ciudad de noche. Cada edificio es un programa y su altura es lo que ocupa: con luz, se usa; a oscuras y con borde verde, parece que no. Tocá uno para ver quién lo usa. Abajo está la misma lista, con los que parecen no usarse primero. También podés preguntarle por algo puntual:
 
 | Preguntás por | Mira |
 | --- | --- |

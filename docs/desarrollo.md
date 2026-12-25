@@ -30,7 +30,7 @@ GitHub las corre en Windows y en Linux en cada cambio, junto con el programa ley
 
 1. Solo lee. Nunca borra ni desinstala nada.
 2. Si una consulta falla o falta un dato, la respuesta es «revisalo». Una consulta que falló no es un «nadie lo usa».
-3. El tablero usa las mismas reglas que una consulta de a uno.
+3. La ciudad usa las mismas reglas que una consulta de a uno.
 4. Ningún dato sale de la máquina, y la página no carga nada de internet.
 5. Solo se usa la biblioteca estándar de Python.
 6. Todo texto nuevo va en los dos idiomas de `textos.py`. Una prueba falla si falta alguno.
