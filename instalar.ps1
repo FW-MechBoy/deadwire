@@ -19,7 +19,12 @@ function Test-Comando { (Test-Path $comando) -and [bool](Select-String -Path $co
 
 try {
     if (-not $Quitar -and -not (Test-Path "$PSScriptRoot\deadwire\motor.py")) { throw (Get-Texto 'Falta el programa al lado del instalador. Extrae el ZIP completo antes de instalar.' 'The program is not next to the installer. Extract the whole ZIP before installing.') }
-    Get-Process python, pythonw -ErrorAction SilentlyContinue | Where-Object Path -like "$destino\python\*" | Stop-Process -Force          # una ventana abierta no deja reemplazar los archivos
+    # Una ventana abierta, o el lector que quedo andando, no dejan reemplazar ni borrar los archivos.
+    $abiertos = @(Get-CimInstance Win32_Process -Filter "Name='python.exe' or Name='pythonw.exe' or Name='powershell.exe'" | Where-Object { $_.ExecutablePath -like "$destino\python\*" -or $_.CommandLine -like "*$destino\deadwire\windows.ps1*" } | ForEach-Object ProcessId)
+    if ($abiertos) {
+        Stop-Process -Id $abiertos -Force -ErrorAction SilentlyContinue
+        Wait-Process -Id $abiertos -Timeout 10 -ErrorAction SilentlyContinue
+    }
     if ($Quitar) {
         Set-Location $env:SystemRoot
         if (Test-Comando) { Remove-Item $comando -Force }
@@ -43,7 +48,7 @@ try {
         $l = (New-Object -ComObject WScript.Shell).CreateShortcut($acceso)
         $l.TargetPath = "$destino\python\pythonw.exe"          # sin consola: abre la ventana
         $l.Arguments = '-m deadwire'
-        $l.WorkingDirectory = $destino
+        $l.WorkingDirectory = $env:USERPROFILE          # parado en $destino, el navegador deja ocupada la carpeta y no se puede desinstalar
         $l.IconLocation = "$destino\deadwire\deadwire.ico"
         $l.Save()
 

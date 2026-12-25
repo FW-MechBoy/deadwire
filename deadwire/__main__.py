@@ -133,6 +133,8 @@ def main() -> int:
             if d.todos:
                 return mostrar_tablero(e)
             return mostrar_veredicto(e.borrar(d.tipo, d.cosa) if d.tipo else buscar_cual(e, d.cosa), t["ui"])
+        except BrokenPipeError:          # lo cortó otro comando, como head: no es un error
+            raise
         except (ValueError, OSError, RuntimeError) as x:
             print(textos.decir(t, x), file=sys.stderr)
             return 3
@@ -143,5 +145,16 @@ def main() -> int:
     return preguntar(e) if salida == 2 and sys.stdin and sys.stdin.isatty() else salida          # sin navegador, la consola
 
 
+def correr() -> int:
+    try:
+        salida = main()
+        if sys.stdout:          # con pythonw no hay
+            sys.stdout.flush()
+        return salida
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())          # para que Python no se queje al cerrar
+        return 0
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(correr())

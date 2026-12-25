@@ -42,7 +42,7 @@ chown -R 0:0 "$destino"; chmod -R go-w "$destino"          # lo puede usar root:
 # -I: que no cargue un deadwire.py que haya en la carpeta desde donde se lo llama.
 cat > "$comando" <<FIN
 #!/bin/sh
-exec "$python" -I -c 'import sys; sys.path.insert(0, "$destino"); from deadwire.__main__ import main; sys.exit(main())' "\$@"
+exec "$python" -I -c 'import sys; sys.path.insert(0, "$destino"); from deadwire.__main__ import correr; sys.exit(correr())' "\$@"
 FIN
 chmod 755 "$comando"
 if [ -d /usr/share/applications ]; then

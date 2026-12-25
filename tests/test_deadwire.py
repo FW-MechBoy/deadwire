@@ -2,6 +2,8 @@ import contextlib
 import io
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -162,6 +164,12 @@ class LaVentana(unittest.TestCase):
 
 
 class EnLaTerminal(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "en Windows no hay head")
+    def test_si_head_corta_la_salida_no_es_un_error(self):
+        codigo = "import sys; from deadwire import __main__ as p; p.main = lambda: print('x\\n' * 100000) or 0; sys.exit(p.correr())"
+        r = subprocess.run(["bash", "-o", "pipefail", "-c", '"$0" -c "$1" | head -1', sys.executable, codigo], capture_output=True, text=True, check=False)
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "x\n", ""))
+
     def test_las_teclas_llegan_con_su_nombre(self):
         self.assertEqual(terminal.leer_teclas("\x1b[A\x1bOB\x1b[5~a\r\x1b"), ["arriba", "abajo", "repag", "a", "enter", "esc"])
 
