@@ -1,0 +1,58 @@
+#Requires -Version 5.1
+# Instala Deadwire solo para tu usuario, sin permiso de administrador. No hace falta tener Python: baja el oficial y lo usa solo para esto.
+# Uso:  doble clic en instalar.cmd, o  .\instalar.ps1 [-Idioma es|en]     Para sacarlo:  .\instalar.ps1 -Quitar
+param([ValidateSet('es', 'en')][string]$Idioma = $(if ((Get-UICulture).TwoLetterISOLanguageName -eq 'es') { 'es' } else { 'en' }), [switch]$Quitar, [switch]$SinAbrir)
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'          # con la barra de progreso, la descarga tarda mucho mas
+
+function Get-Texto($es, $en) { if ($Idioma -eq 'es') { $es } else { $en } }
+
+$destino = Join-Path $env:LOCALAPPDATA 'Programs\Deadwire'
+$perfil = Join-Path $env:LOCALAPPDATA 'Deadwire\ventana'
+$acceso = Join-Path ([Environment]::GetFolderPath('Programs')) 'Deadwire.lnk'
+$registro = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Deadwire'
+$python = @{ url = 'https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip'; sha256 = '9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38' }
+
+try {
+    if (-not $Quitar -and -not (Test-Path "$PSScriptRoot\deadwire\motor.py")) { throw (Get-Texto 'Falta el programa al lado del instalador. Extrae el ZIP completo antes de instalar.' 'The program is not next to the installer. Extract the whole ZIP before installing.') }
+    Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object Path -eq "$destino\python\pythonw.exe" | Stop-Process -Force          # una ventana abierta no deja reemplazar los archivos
+    if ($Quitar) {
+        Set-Location $env:SystemRoot
+        foreach ($x in $acceso, $registro, $destino) { if (Test-Path $x) { Remove-Item $x -Recurse -Force } }
+        if (Test-Path $perfil) { Remove-Item $perfil -Recurse -Force -ErrorAction SilentlyContinue }
+        Write-Host (Get-Texto 'Deadwire quedo desinstalado.' 'Deadwire was removed.')
+    } else {
+        New-Item -ItemType Directory -Force $destino | Out-Null
+        Write-Host (Get-Texto 'Bajando Python de python.org (11 MB)...' 'Downloading Python from python.org (11 MB)...')
+        $zip = Join-Path $destino 'python.zip'
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest $python.url -OutFile $zip -UseBasicParsing
+        if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $python.sha256) { Remove-Item $zip; throw (Get-Texto 'El Python que bajo no es el esperado. No se instalo nada.' 'The downloaded Python is not the expected one. Nothing was installed.') }
+
+        foreach ($x in 'python', 'deadwire') { if (Test-Path "$destino\$x") { Remove-Item "$destino\$x" -Recurse -Force } }
+        Expand-Archive $zip "$destino\python"
+        Remove-Item $zip
+        Add-Content "$destino\python\python313._pth" '..' -Encoding ascii          # para que encuentre el programa, que queda al lado
+        foreach ($x in 'deadwire', 'LICENSE', 'instalar.ps1') { Copy-Item "$PSScriptRoot\$x" $destino -Recurse -Force }
+
+        $l = (New-Object -ComObject WScript.Shell).CreateShortcut($acceso)
+        $l.TargetPath = "$destino\python\pythonw.exe"          # sin consola: abre la ventana
+        $l.Arguments = '-m deadwire'
+        $l.WorkingDirectory = $destino
+        $l.IconLocation = "$destino\deadwire\deadwire.ico"
+        $l.Save()
+
+        New-Item $registro -Force | Out-Null
+        $datos = @{ DisplayName = 'Deadwire'; DisplayVersion = '1.0.0'; DisplayIcon = "$destino\deadwire\deadwire.ico"; Publisher = 'FW-MechBoy'; InstallLocation = $destino; URLInfoAbout = 'https://github.com/FW-MechBoy/deadwire'
+                    UninstallString = "powershell -NoProfile -ExecutionPolicy Bypass -File `"$destino\instalar.ps1`" -Quitar" }
+        foreach ($k in $datos.Keys) { Set-ItemProperty $registro $k $datos[$k] }
+        foreach ($k in 'NoModify', 'NoRepair') { Set-ItemProperty $registro $k 1 -Type DWord }
+
+        Write-Host (Get-Texto 'Listo. Para abrirlo, busca Deadwire en el menu Inicio.' 'Done. To open it, search for Deadwire in the Start menu.')
+        if (-not $SinAbrir) { Start-Process $acceso }
+    }
+} catch {
+    Write-Host "$(Get-Texto 'No se pudo' 'It failed'): $($_.Exception.Message)" -ForegroundColor Red
+    exit 1
+}
+exit 0

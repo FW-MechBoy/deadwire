@@ -1,0 +1,15 @@
+[project]
+name = "deadwire"
+version = "1.0.0"
+description = "Quién usa algo y qué se rompe si lo borrás"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+
+[project.scripts]
+deadwire = "deadwire.__main__:main"
+
+[tool.setuptools.package-data]
+deadwire = ["*.html", "*.ps1", "*.ico", "*.svg"]
+
+[tool.ruff]
+line-length = 260
