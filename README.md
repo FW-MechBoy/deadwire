@@ -13,6 +13,8 @@
 
 Esa carpeta de 40 GB, ese programa que nadie recuerda haber instalado, ese servicio con nombre raro, ese servidor que «creo que no lo usa nadie». Antes de borrarlo, Deadwire sigue los cables: **quién lo está usando, qué lo necesita y qué se rompe si lo sacás**.
 
+▶ Muestro cómo andan mis herramientas en mi [canal de YouTube](https://www.youtube.com/@mechboycloud) · Si te sirvió, dejá una ⭐ así lo encuentra más gente.
+
 Es gratis, de código abierto y no pide cuentas ni claves. Solo lee: no borra nada, y tus datos no salen de tu máquina.
 
 <img src="docs/capturas/tablero.es.png" alt="Tus programas como una ciudad de noche: los que se usan tienen luz y los que parecen no usarse están a oscuras">
