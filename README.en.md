@@ -13,7 +13,7 @@
 
 That 40 GB folder, that program nobody remembers installing, that service with an odd name, that server that "I think nobody uses". Before you delete it, Deadwire traces the wires: **who is using it, what needs it, and what breaks if you remove it**.
 
-▶ I show my tools on my [YouTube channel](https://www.youtube.com/@mechboycloud) (in Spanish) · If it helped you, leave a ⭐ so more people can find it.
+▶ **[Watch it work in 4 minutes](https://youtu.be/HutyYFJRl_M)** · [YouTube channel](https://www.youtube.com/@mechboycloud) · If it helped you, leave a ⭐ so more people can find it.
 
 It is free, open source, and needs no accounts or keys. It only reads: it deletes nothing, and your data never leaves your machine.
 
